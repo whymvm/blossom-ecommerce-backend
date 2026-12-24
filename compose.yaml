@@ -9,6 +9,39 @@ services:
       - '5432:5432'
     volumes:
       - 'postgres-data:/var/lib/postgresql'
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', 'localhost', '-U', 'blossom']
+      interval: 2s
+      retries: 30
+
+  # Creates the first admin from the .env file. It only runs with: docker compose run --rm seed-admin
+  seed-admin:
+    image: 'postgres:18-alpine'
+    profiles: ['seed']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - 'PGPASSWORD=blossom'
+      - 'ADMIN_EMAIL=${ADMIN_EMAIL:-}'
+      - 'ADMIN_PASSWORD=${ADMIN_PASSWORD:-}'
+    configs:
+      - 'seed-admin.sql'
+    command: 'psql -h postgres -U blossom -d blossom -q -v ON_ERROR_STOP=1 -f /seed-admin.sql'
+
+configs:
+  seed-admin.sql:
+    # The last line shows the user. With a missing email or a password that is not 8 to 72 bytes, it shows no rows.
+    content: |
+      \getenv email ADMIN_EMAIL
+      \getenv password ADMIN_PASSWORD
+      CREATE EXTENSION IF NOT EXISTS pgcrypto;
+      INSERT INTO users (id, version, name, email, password_hash, role, created_at, updated_at)
+      SELECT gen_random_uuid(), 0, 'Admin', lower(:'email'),
+             '{bcrypt}' || crypt(:'password', gen_salt('bf', 10)), 'ADMIN', now(), now()
+      WHERE :'email' LIKE '%_@_%._%' AND octet_length(:'password') BETWEEN 8 AND 72
+      ON CONFLICT (email) DO NOTHING;
+      SELECT email, role FROM users WHERE email = lower(:'email');
 
 volumes:
   postgres-data:
