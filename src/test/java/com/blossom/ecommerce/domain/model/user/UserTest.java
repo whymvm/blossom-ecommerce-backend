@@ -1,9 +1,11 @@
-package com.blossom.ecommerce.domain.model;
+package com.blossom.ecommerce.domain.model.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.blossom.ecommerce.domain.exception.InvalidFieldException;
+import com.blossom.ecommerce.domain.model.order.Order;
+import com.blossom.ecommerce.domain.model.order.OrderItem;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -54,6 +56,13 @@ class UserTest {
 	@ValueSource(strings = { "ana", "ana@shop", "@shop.com", "ana@shop.", "a na@shop.com", "ana@@shop.com" })
 	void rejectsAnInvalidEmail(String email) {
 		assertInvalidField("email", () -> Customer.register("Ana", email, "hash", CREATED_AT));
+	}
+
+	@Test
+	void checksAVeryLongEmailWithoutAStackOverflow() {
+		String email = "ana@shop" + ".com".repeat(100_000);
+
+		assertThat(Customer.register("Ana", email, "hash", CREATED_AT).email()).isEqualTo(email);
 	}
 
 	@Test

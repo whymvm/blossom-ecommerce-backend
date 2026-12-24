@@ -1,7 +1,7 @@
 package com.blossom.ecommerce.domain.repository;
 
-import com.blossom.ecommerce.domain.model.Category;
-import com.blossom.ecommerce.domain.model.Product;
+import com.blossom.ecommerce.domain.model.product.Category;
+import com.blossom.ecommerce.domain.model.product.Product;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;

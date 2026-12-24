@@ -1,4 +1,4 @@
-package com.blossom.ecommerce.domain.model;
+package com.blossom.ecommerce.domain.model.order;
 
 import com.blossom.ecommerce.domain.exception.InvalidFieldException;
 import com.blossom.ecommerce.domain.exception.InvalidOrderStatusException;

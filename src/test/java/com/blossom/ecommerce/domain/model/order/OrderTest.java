@@ -1,10 +1,12 @@
-package com.blossom.ecommerce.domain.model;
+package com.blossom.ecommerce.domain.model.order;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.blossom.ecommerce.domain.exception.InvalidFieldException;
 import com.blossom.ecommerce.domain.exception.InvalidOrderStatusException;
+import com.blossom.ecommerce.domain.model.product.Category;
+import com.blossom.ecommerce.domain.model.product.Product;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;

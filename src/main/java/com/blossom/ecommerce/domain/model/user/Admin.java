@@ -1,4 +1,4 @@
-package com.blossom.ecommerce.domain.model;
+package com.blossom.ecommerce.domain.model.user;
 
 import java.time.Instant;
 import java.util.UUID;

@@ -1,6 +1,6 @@
 package com.blossom.ecommerce.domain.repository;
 
-import com.blossom.ecommerce.domain.model.Order;
+import com.blossom.ecommerce.domain.model.order.Order;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

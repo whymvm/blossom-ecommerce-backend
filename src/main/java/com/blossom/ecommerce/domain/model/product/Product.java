@@ -1,4 +1,4 @@
-package com.blossom.ecommerce.domain.model;
+package com.blossom.ecommerce.domain.model.product;
 
 import com.blossom.ecommerce.domain.exception.InsufficientStockException;
 import com.blossom.ecommerce.domain.exception.InvalidFieldException;
