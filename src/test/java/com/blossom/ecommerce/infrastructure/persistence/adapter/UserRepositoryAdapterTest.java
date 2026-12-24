@@ -3,6 +3,7 @@ package com.blossom.ecommerce.infrastructure.persistence.adapter;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.blossom.ecommerce.domain.exception.EmailAlreadyInUseException;
 import com.blossom.ecommerce.domain.model.user.Admin;
 import com.blossom.ecommerce.domain.model.user.Customer;
 import com.blossom.ecommerce.domain.model.user.User;
@@ -13,7 +14,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 
 @RepositoryTest
 class UserRepositoryAdapterTest {
@@ -75,7 +75,7 @@ class UserRepositoryAdapterTest {
 		users.save(customer);
 		Customer sameEmail = Customer.register("Other", "ana@shop.com", "hash", CREATED_AT);
 
-		assertThatThrownBy(() -> users.save(sameEmail)).isInstanceOf(DataIntegrityViolationException.class);
+		assertThatThrownBy(() -> users.save(sameEmail)).isInstanceOf(EmailAlreadyInUseException.class);
 	}
 
 }

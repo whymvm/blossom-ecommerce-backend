@@ -16,6 +16,8 @@ class DomainExceptionTest {
 				"has 3 units, but 5 were requested");
 		assertError(new InvalidOrderStatusException(OrderStatus.PAID, OrderStatus.CANCELLED),
 				"INVALID_ORDER_STATUS", "from PAID to CANCELLED");
+		assertError(new EmailAlreadyInUseException(), "EMAIL_ALREADY_IN_USE", "already in use");
+		assertError(new InvalidCredentialsException(), "INVALID_CREDENTIALS", "email or password is wrong");
 	}
 
 	private static void assertError(DomainException error, String code, String detail) {
