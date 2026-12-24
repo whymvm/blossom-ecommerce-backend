@@ -1,4 +1,4 @@
-package com.blossom.ecommerce.domain.model;
+package com.blossom.ecommerce.domain.model.product;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -75,7 +75,7 @@ class ProductTest {
 		List<Product> changed = List.of(lamp.updateDetails("Desk", "", PRICE, Category.HOME, LATER),
 				lamp.decreaseStock(1, LATER), lamp.increaseStock(1, LATER));
 
-		assertThat(changed).allSatisfy(product -> {
+		assertThat(changed).isNotEmpty().allSatisfy(product -> {
 			assertThat(product.createdAt()).isEqualTo(CREATED_AT);
 			assertThat(product.updatedAt()).isEqualTo(LATER);
 		});

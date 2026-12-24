@@ -1,4 +1,4 @@
-package com.blossom.ecommerce.domain.model;
+package com.blossom.ecommerce.domain.model.user;
 
 import com.blossom.ecommerce.domain.exception.InvalidFieldException;
 import java.time.Instant;
@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  */
 public abstract sealed class User permits Customer, Admin {
 
-	private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+");
+	private static final Pattern EMAIL_PATTERN = Pattern.compile("[^@\\s]++@[^@\\s.]++(\\.[^@\\s.]++)++");
 
 	private final UUID id;
 
@@ -30,7 +30,7 @@ public abstract sealed class User permits Customer, Admin {
 		if (name == null || name.isBlank()) {
 			throw new InvalidFieldException("name", "is required");
 		}
-		if (email == null || !EMAIL.matcher(email.strip()).matches()) {
+		if (email == null || !EMAIL_PATTERN.matcher(email.strip()).matches()) {
 			throw new InvalidFieldException("email", "is not valid");
 		}
 		if (passwordHash == null || passwordHash.isBlank()) {

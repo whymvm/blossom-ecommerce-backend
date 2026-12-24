@@ -1,4 +1,5 @@
-package com.blossom.ecommerce.domain.model;
+package com.blossom.ecommerce.domain.model.order;
+
 
 public enum OrderStatus {
 

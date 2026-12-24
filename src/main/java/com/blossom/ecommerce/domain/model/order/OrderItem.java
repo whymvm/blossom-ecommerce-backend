@@ -1,6 +1,7 @@
-package com.blossom.ecommerce.domain.model;
+package com.blossom.ecommerce.domain.model.order;
 
 import com.blossom.ecommerce.domain.exception.InvalidFieldException;
+import com.blossom.ecommerce.domain.model.product.Product;
 import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;

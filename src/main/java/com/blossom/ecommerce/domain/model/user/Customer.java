@@ -1,5 +1,7 @@
-package com.blossom.ecommerce.domain.model;
+package com.blossom.ecommerce.domain.model.user;
 
+import com.blossom.ecommerce.domain.model.order.Order;
+import com.blossom.ecommerce.domain.model.order.OrderItem;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
