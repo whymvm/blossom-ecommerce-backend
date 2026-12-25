@@ -1,9 +1,10 @@
 package com.blossom.ecommerce.infrastructure.web.controller;
 
-import com.blossom.ecommerce.application.auth.LoginService;
-import com.blossom.ecommerce.application.auth.RegisterCustomerService;
-import com.blossom.ecommerce.infrastructure.web.dto.LoginRequest;
-import com.blossom.ecommerce.infrastructure.web.dto.RegisterRequest;
+import com.blossom.ecommerce.domain.auth.SignIn;
+import com.blossom.ecommerce.domain.auth.SignUp;
+import com.blossom.ecommerce.infrastructure.security.adapter.AccessToken;
+import com.blossom.ecommerce.infrastructure.web.dto.SignInRequest;
+import com.blossom.ecommerce.infrastructure.web.dto.SignUpRequest;
 import com.blossom.ecommerce.infrastructure.web.dto.TokenResponse;
 import com.blossom.ecommerce.infrastructure.web.dto.UserResponse;
 import jakarta.validation.Valid;
@@ -20,19 +21,19 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 class AuthController {
 
-	private final RegisterCustomerService registerCustomer;
+	private final SignUp signUp;
 
-	private final LoginService loginService;
+	private final SignIn<AccessToken> signIn;
 
-	@PostMapping("/register")
+	@PostMapping("/sign-up")
 	@ResponseStatus(HttpStatus.CREATED)
-	UserResponse register(@Valid @RequestBody RegisterRequest request) {
-		return UserResponse.from(registerCustomer.register(request.name(), request.email(), request.password()));
+	UserResponse signUp(@Valid @RequestBody SignUpRequest request) {
+		return UserResponse.from(signUp.signUp(request.name(), request.email(), request.password()));
 	}
 
-	@PostMapping("/login")
-	TokenResponse login(@Valid @RequestBody LoginRequest request) {
-		return TokenResponse.from(loginService.login(request.email(), request.password()));
+	@PostMapping("/sign-in")
+	TokenResponse signIn(@Valid @RequestBody SignInRequest request) {
+		return TokenResponse.from(signIn.signIn(request.email(), request.password()));
 	}
 
 }

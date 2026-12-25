@@ -3,7 +3,8 @@ package com.blossom.ecommerce.domain.exception;
 /** A business rule was broken. */
 public abstract sealed class DomainException extends RuntimeException
 		permits InvalidFieldException, InsufficientStockException, InvalidOrderStatusException,
-		EmailAlreadyInUseException, InvalidCredentialsException {
+		EmailAlreadyInUseException, InvalidCredentialsException, ProductNotFoundException,
+		ProductInUseException {
 
 	DomainException(String message) {
 		super(message);

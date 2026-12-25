@@ -2,6 +2,7 @@ package com.blossom.ecommerce.infrastructure.persistence.adapter;
 
 import static com.blossom.ecommerce.infrastructure.persistence.specification.ProductSpecifications.whenPresent;
 
+import com.blossom.ecommerce.domain.exception.ProductInUseException;
 import com.blossom.ecommerce.domain.model.product.Category;
 import com.blossom.ecommerce.domain.model.product.Product;
 import com.blossom.ecommerce.domain.repository.ProductRepository;
@@ -13,6 +14,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.exception.ConstraintViolationException;
+import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
@@ -54,10 +58,23 @@ class ProductRepositoryAdapter implements ProductRepository {
 		return products.findAll(filters, Sort.by("name", "id")).stream().map(ProductJpaEntity::toDomain).toList();
 	}
 
+	/** Writes to the database at once. Then a product that is in an order gives a clear error. */
 	@Override
 	@Transactional
 	public void deleteById(UUID id) {
-		products.deleteById(id);
+		try {
+			products.deleteById(id);
+			products.flush();
+		}
+		catch (DataIntegrityViolationException error) {
+			throw isInAnOrder(error) ? new ProductInUseException(id) : error;
+		}
+	}
+
+	/** Only the items of the orders point to a product. */
+	private static boolean isInAnOrder(DataIntegrityViolationException error) {
+		return error.getCause() instanceof ConstraintViolationException violation
+				&& violation.getKind() == ConstraintKind.FOREIGN_KEY;
 	}
 
 }

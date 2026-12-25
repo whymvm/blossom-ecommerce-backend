@@ -31,7 +31,7 @@ public class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDen
 	public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException error)
 			throws IOException {
 		entryPoint.commence(request, response, error);
-		write(response, Problems.of(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Log in to use this resource"));
+		write(response, Problems.of(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Sign in to use this resource"));
 	}
 
 	@Override

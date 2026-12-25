@@ -22,7 +22,7 @@ class UserRepositoryAdapterTest {
 
 	private static final Instant LATER = Instant.parse("2026-01-02T10:00:00Z");
 
-	private final Customer customer = Customer.register("Ana", "ana@shop.com", "hash", CREATED_AT);
+	private final Customer customer = Customer.signUp("Ana", "ana@shop.com", "hash", CREATED_AT);
 
 	@Autowired
 	private UserRepository users;
@@ -53,9 +53,7 @@ class UserRepositoryAdapterTest {
 		users.save(customer);
 
 		assertThat(users.findByEmail(" ANA@shop.com ")).contains(customer);
-		assertThat(users.existsByEmail("ANA@shop.com")).isTrue();
 		assertThat(users.findByEmail("eva@shop.com")).isEmpty();
-		assertThat(users.existsByEmail("eva@shop.com")).isFalse();
 		assertThat(users.findById(UUID.randomUUID())).isEmpty();
 	}
 
@@ -73,7 +71,7 @@ class UserRepositoryAdapterTest {
 	@Test
 	void theSameEmailFails() {
 		users.save(customer);
-		Customer sameEmail = Customer.register("Other", "ana@shop.com", "hash", CREATED_AT);
+		Customer sameEmail = Customer.signUp("Other", "ana@shop.com", "hash", CREATED_AT);
 
 		assertThatThrownBy(() -> users.save(sameEmail)).isInstanceOf(EmailAlreadyInUseException.class);
 	}

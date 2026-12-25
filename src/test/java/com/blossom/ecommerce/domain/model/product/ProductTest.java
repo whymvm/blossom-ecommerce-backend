@@ -47,14 +47,15 @@ class ProductTest {
 	}
 
 	@Test
-	void updateDetailsKeepsTheIdAndStock() {
-		Product updated = lamp.updateDetails("Desk", "Oak", BigDecimal.TEN, Category.HOME, LATER);
+	void updateChangesTheDataAndKeepsTheId() {
+		Product updated = lamp.update("Desk", "Oak", BigDecimal.TEN, Category.HOME, 8, LATER);
 
 		assertThat(updated.id()).isEqualTo(lamp.id());
-		assertThat(updated.stock()).isEqualTo(5);
+		assertThat(updated.stock()).isEqualTo(8);
 		assertThat(updated.name()).isEqualTo("Desk");
 		assertThat(lamp.name()).isEqualTo("Lamp");
-		assertInvalidField("price", () -> lamp.updateDetails("Desk", "", BigDecimal.ZERO, Category.HOME, LATER));
+		assertInvalidField("price", () -> lamp.update("Desk", "", BigDecimal.ZERO, Category.HOME, 8, LATER));
+		assertInvalidField("stock", () -> lamp.update("Desk", "", PRICE, Category.HOME, -1, LATER));
 	}
 
 	@Test
@@ -72,7 +73,7 @@ class ProductTest {
 
 	@Test
 	void everyChangeSetsOnlyTheUpdateTime() {
-		List<Product> changed = List.of(lamp.updateDetails("Desk", "", PRICE, Category.HOME, LATER),
+		List<Product> changed = List.of(lamp.update("Desk", "", PRICE, Category.HOME, 5, LATER),
 				lamp.decreaseStock(1, LATER), lamp.increaseStock(1, LATER));
 
 		assertThat(changed).isNotEmpty().allSatisfy(product -> {

@@ -22,7 +22,7 @@ class SecurityConfiguration {
 
 	private static final String ORDERS = "/api/v1/orders/**";
 
-	private static final String[] AUTH = { "/api/v1/auth/register", "/api/v1/auth/login" };
+	private static final String[] AUTH = { "/api/v1/auth/sign-up", "/api/v1/auth/sign-in" };
 
 	private static final String[] SWAGGER = { "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
 			"/v3/api-docs.yaml" };

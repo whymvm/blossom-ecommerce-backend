@@ -55,7 +55,7 @@ class OrderTest {
 
 	@Test
 	void itemKeepsTheNameAndPriceFromTheTimeOfTheOrder() {
-		lamp.updateDetails("New lamp", "", BigDecimal.TEN, Category.HOME, LATER);
+		lamp.update("New lamp", "", BigDecimal.TEN, Category.HOME, 5, LATER);
 
 		assertThat(twoLamps.productId()).isEqualTo(lamp.id());
 		assertThat(twoLamps.productName()).isEqualTo("Lamp");

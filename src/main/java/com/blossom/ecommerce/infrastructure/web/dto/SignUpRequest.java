@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.NonNull;
 
-public record RegisterRequest(@NotBlank @Size(max = 255) @Pattern(regexp = NO_NULL_CHARACTER, message = NOT_ALLOWED) String name,
+public record SignUpRequest(@NotBlank @Size(max = 255) @Pattern(regexp = NO_NULL_CHARACTER, message = NOT_ALLOWED) String name,
 							  @NotBlank @Size(max = 255) @Pattern(regexp = NO_NULL_CHARACTER, message = NOT_ALLOWED) String email,
 							  @NotBlank String password) {
 
@@ -16,7 +16,7 @@ public record RegisterRequest(@NotBlank @Size(max = 255) @Pattern(regexp = NO_NU
 
 	@Override
 	public @NonNull String toString() {
-		return "RegisterRequest[name=%s, email=%s]".formatted(name, email);
+		return "SignUpRequest[name=%s, email=%s]".formatted(name, email);
 	}
 
 }

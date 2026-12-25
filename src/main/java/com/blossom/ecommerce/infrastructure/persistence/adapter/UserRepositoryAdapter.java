@@ -22,7 +22,7 @@ class UserRepositoryAdapter implements UserRepository {
 	private final UserJpaRepository users;
 
 	/**
-	 * Writes to the database at once. Then two people who register the same email at the same time get a clear
+	 * Writes to the database at once. Then two people who sign up with the same email at the same time get a clear
 	 * error, because the email is unique in the table.
 	 */
 	@Override
@@ -46,11 +46,6 @@ class UserRepositoryAdapter implements UserRepository {
 	@Override
 	public Optional<User> findByEmail(String email) {
 		return users.findByEmail(User.normalizeEmail(email)).map(UserJpaEntity::toDomain);
-	}
-
-	@Override
-	public boolean existsByEmail(String email) {
-		return users.existsByEmail(User.normalizeEmail(email));
 	}
 
 	/** The email is the only unique value of a user, apart from the id. */
