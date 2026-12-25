@@ -1,7 +1,10 @@
 package com.blossom.ecommerce.domain.model.user;
 
 import com.blossom.ecommerce.domain.exception.InvalidFieldException;
+import com.blossom.ecommerce.domain.model.order.Order;
+import com.blossom.ecommerce.domain.model.order.OrderItem;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
@@ -54,6 +57,10 @@ public abstract sealed class User permits Customer, Admin {
 	public abstract boolean canManageProducts();
 
 	public abstract User rename(String newName, Instant now);
+
+	public Order placeOrder(List<OrderItem> items, Instant now) {
+		return Order.create(id, items, now);
+	}
 
 	public UUID id() {
 		return id;

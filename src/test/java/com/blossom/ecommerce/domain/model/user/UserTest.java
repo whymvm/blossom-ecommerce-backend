@@ -86,12 +86,13 @@ class UserTest {
 	}
 
 	@Test
-	void customerPlacesAnOrderInTheirName() {
+	void everyUserPlacesAnOrderInTheirName() {
 		OrderItem item = new OrderItem(UUID.randomUUID(), "Lamp", BigDecimal.TEN, 1);
 
 		Order order = customer.placeOrder(List.of(item), LATER);
 
 		assertThat(order.belongsTo(customer.id())).isTrue();
+		assertThat(admin.placeOrder(List.of(item), LATER).belongsTo(admin.id())).isTrue();
 		assertThat(order.createdAt()).isEqualTo(LATER);
 		assertInvalidField("items", () -> customer.placeOrder(List.of(), LATER));
 	}

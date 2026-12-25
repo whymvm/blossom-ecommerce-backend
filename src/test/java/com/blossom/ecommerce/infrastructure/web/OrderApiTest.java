@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.blossom.ecommerce.domain.model.order.OrderItem;
 import com.blossom.ecommerce.domain.model.product.Category;
 import com.blossom.ecommerce.domain.model.product.Product;
+import com.blossom.ecommerce.domain.model.user.Admin;
 import com.blossom.ecommerce.domain.model.user.Customer;
 import com.blossom.ecommerce.domain.model.user.User;
 import com.blossom.ecommerce.domain.repository.OrderRepository;
@@ -40,6 +41,8 @@ class OrderApiTest {
 
 	private final Customer eva = Customer.signUp("Eva", "eva@orders.com", "hash", NOW);
 
+	private final Admin luis = Admin.create("Luis", "luis@orders.com", "hash", NOW);
+
 	private final Product lamp = Product.create("Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, NOW);
 
 	private final Product novel = Product.create("Novel", "", new BigDecimal("5.05"), Category.BOOKS, 5, NOW);
@@ -69,9 +72,10 @@ class OrderApiTest {
 	private OrderJpaRepository orderTable;
 
 	@BeforeEach
-	void saveCustomersAndProducts() {
+	void saveUsersAndProducts() {
 		users.save(ana);
 		users.save(eva);
+		users.save(luis);
 		products.save(lamp);
 		products.save(novel);
 	}
@@ -94,6 +98,19 @@ class OrderApiTest {
 			.formatted(lamp.id(), novel.id()));
 		assertThat(orders.findByCustomerId(ana.id())).hasSize(1);
 		assertStock(3, 4);
+	}
+
+	@Test
+	void anAdminBuysAndSeesOnlyTheirOwnOrder() {
+		orders.save(ana.placeOrder(List.of(OrderItem.of(lamp, 1)), NOW));
+
+		assertThat(post(luis, "{\"items\": [" + item(novel.id(), 1) + "]}")).hasStatus(HttpStatus.CREATED);
+
+		assertThat(history(luis)).hasStatusOk()
+			.bodyJson()
+			.extractingPath("$[*].items[*].productName")
+			.asArray()
+			.containsExactly("Novel");
 	}
 
 	@Test
@@ -141,7 +158,7 @@ class OrderApiTest {
 			"{\"items\": [{\"productId\": \"LAMP\"}]} | items[0].quantity",
 			"{\"items\": [{\"productId\": \"LAMP\", \"quantity\": 0}]} | quantity" })
 	void anInvalidFieldGivesABadRequest(String body, String field) {
-		MvcTestResult result = post(body.replace("LAMP", lamp.id().toString()));
+		MvcTestResult result = post(ana, body.replace("LAMP", lamp.id().toString()));
 
 		assertError(result, HttpStatus.BAD_REQUEST, "INVALID_FIELD");
 		assertThat(result).bodyJson().extractingPath("$.errors").asMap().containsOnlyKeys(field);
@@ -162,13 +179,13 @@ class OrderApiTest {
 	}
 
 	private MvcTestResult createOrder(String items) {
-		return post("{\"items\": [" + items + "]}");
+		return post(ana, "{\"items\": [" + items + "]}");
 	}
 
-	private MvcTestResult post(String body) {
+	private MvcTestResult post(User user, String body) {
 		return mvc.post()
 			.uri(ORDERS)
-			.header(HttpHeaders.AUTHORIZATION, tokenOf(ana))
+			.header(HttpHeaders.AUTHORIZATION, tokenOf(user))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(body)
 			.exchange();
