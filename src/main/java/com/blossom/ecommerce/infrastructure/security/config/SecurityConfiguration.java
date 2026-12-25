@@ -52,6 +52,7 @@ class SecurityConfiguration {
 			.requestMatchers(HttpMethod.GET, PRODUCTS).permitAll()
 			.requestMatchers(HttpMethod.HEAD, PRODUCTS).permitAll()
 			.requestMatchers(PRODUCTS).hasRole(Role.ADMIN.name())
+			.requestMatchers(HttpMethod.POST, ORDERS).hasRole(Role.CUSTOMER.name())
 			.requestMatchers(ORDERS).authenticated()
 			.anyRequest().denyAll();
 	}

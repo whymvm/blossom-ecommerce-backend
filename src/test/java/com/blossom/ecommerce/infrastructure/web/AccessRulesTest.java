@@ -63,11 +63,18 @@ class AccessRulesTest {
 	}
 
 	@ParameterizedTest
-	@CsvSource({ "GET, /api/v1/orders", "POST, /api/v1/orders", "GET, /api/v1/orders/1" })
+	@CsvSource({ "GET, /api/v1/orders", "GET, /api/v1/orders/1" })
 	void ordersNeedASignIn(HttpMethod method, String path) {
 		assertUnauthorized(mvc.method(method).uri(path).exchange());
 		assertAllowed(call(method, path, tokenOf(customer)));
 		assertAllowed(call(method, path, tokenOf(admin)));
+	}
+
+	@Test
+	void onlyACustomerCanCreateAnOrder() {
+		assertUnauthorized(mvc.post().uri("/api/v1/orders").exchange());
+		assertForbidden(call(HttpMethod.POST, "/api/v1/orders", tokenOf(admin)));
+		assertAllowed(call(HttpMethod.POST, "/api/v1/orders", tokenOf(customer)));
 	}
 
 	@Test
