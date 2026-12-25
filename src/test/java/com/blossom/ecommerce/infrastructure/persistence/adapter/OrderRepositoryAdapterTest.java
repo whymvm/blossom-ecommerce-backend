@@ -3,6 +3,7 @@ package com.blossom.ecommerce.infrastructure.persistence.adapter;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.blossom.ecommerce.domain.exception.ProductInUseException;
 import com.blossom.ecommerce.domain.model.order.Order;
 import com.blossom.ecommerce.domain.model.order.OrderItem;
 import com.blossom.ecommerce.domain.model.product.Category;
@@ -31,9 +32,9 @@ class OrderRepositoryAdapterTest {
 
 	private static final Instant LATER = Instant.parse("2026-01-02T10:00:00Z");
 
-	private final Customer customer = Customer.register("Ana", "ana@shop.com", "hash", CREATED_AT);
+	private final Customer customer = Customer.signUp("Ana", "ana@shop.com", "hash", CREATED_AT);
 
-	private final Customer otherCustomer = Customer.register("Eva", "eva@shop.com", "hash", CREATED_AT);
+	private final Customer otherCustomer = Customer.signUp("Eva", "eva@shop.com", "hash", CREATED_AT);
 
 	private final Product lamp = Product.create("Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, CREATED_AT);
 
@@ -109,7 +110,7 @@ class OrderRepositoryAdapterTest {
 	@Test
 	void theOrderKeepsTheNameAndPriceWhenTheProductChanges() {
 		orders.save(order);
-		products.save(lamp.updateDetails("New lamp", "", BigDecimal.TEN, Category.HOME, LATER));
+		products.save(lamp.update("New lamp", "", BigDecimal.TEN, Category.HOME, 5, LATER));
 
 		assertThat(orders.findById(order.id())).contains(order);
 	}
@@ -119,7 +120,7 @@ class OrderRepositoryAdapterTest {
 		UUID soldId = lamp.id();
 		orders.save(customer.placeOrder(List.of(lamps), CREATED_AT));
 
-		assertThatThrownBy(() -> products.deleteById(soldId)).isInstanceOf(DataIntegrityViolationException.class);
+		assertThatThrownBy(() -> products.deleteById(soldId)).isInstanceOf(ProductInUseException.class);
 		products.deleteById(novel.id());
 
 		assertThat(products.findById(soldId)).contains(lamp);

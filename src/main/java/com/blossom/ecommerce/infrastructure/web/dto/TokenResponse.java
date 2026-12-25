@@ -1,6 +1,6 @@
 package com.blossom.ecommerce.infrastructure.web.dto;
 
-import com.blossom.ecommerce.application.auth.AccessToken;
+import com.blossom.ecommerce.infrastructure.security.adapter.AccessToken;
 import java.time.Instant;
 import org.jspecify.annotations.NonNull;
 

@@ -6,8 +6,11 @@ import com.blossom.ecommerce.domain.exception.InsufficientStockException;
 import com.blossom.ecommerce.domain.exception.InvalidCredentialsException;
 import com.blossom.ecommerce.domain.exception.InvalidFieldException;
 import com.blossom.ecommerce.domain.exception.InvalidOrderStatusException;
+import com.blossom.ecommerce.domain.exception.ProductInUseException;
+import com.blossom.ecommerce.domain.exception.ProductNotFoundException;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -36,6 +39,13 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler
 	ProblemDetail handleDomainError(DomainException error) {
 		return Problems.of(statusOf(error), error.code(), error.getMessage());
+	}
+
+	/** Two people changed the same data at the same time. The first change stays and the second one gets this error. */
+	@ExceptionHandler(OptimisticLockingFailureException.class)
+	ProblemDetail handleVersionConflict() {
+		return Problems.of(HttpStatus.CONFLICT, "VERSION_CONFLICT",
+				"Another person changed this at the same time. Load it again and retry");
 	}
 
 	/** Spring Security answers these with 401 or 403, so they must not become a 500. */
@@ -76,7 +86,9 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		return switch (error) {
 			case InvalidFieldException _ -> HttpStatus.BAD_REQUEST;
 			case InvalidCredentialsException _ -> HttpStatus.UNAUTHORIZED;
-			case EmailAlreadyInUseException _, InsufficientStockException _, InvalidOrderStatusException _ ->
+			case ProductNotFoundException _ -> HttpStatus.NOT_FOUND;
+			case EmailAlreadyInUseException _, InsufficientStockException _, InvalidOrderStatusException _,
+					ProductInUseException _ ->
 				HttpStatus.CONFLICT;
 		};
 	}
@@ -88,8 +100,10 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		return problem;
 	}
 
+	/** The message of Spring for a value of the wrong type shows Java class names, so it is not used. */
 	private static String messageOf(FieldError error) {
-		return error.getField() + " " + error.getDefaultMessage();
+		String problem = error.isBindingFailure() ? "is not valid" : error.getDefaultMessage();
+		return error.getField() + " " + problem;
 	}
 
 }

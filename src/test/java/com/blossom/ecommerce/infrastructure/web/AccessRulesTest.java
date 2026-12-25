@@ -2,7 +2,6 @@ package com.blossom.ecommerce.infrastructure.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.blossom.ecommerce.application.port.TokenIssuer;
 import com.blossom.ecommerce.domain.model.user.Admin;
 import com.blossom.ecommerce.domain.model.user.Customer;
 import com.blossom.ecommerce.domain.model.user.User;
@@ -33,7 +32,7 @@ class AccessRulesTest {
 
 	private static final Instant NOW = Instant.now();
 
-	private final Customer customer = Customer.register("Ana", "ana@shop.com", "hash", NOW);
+	private final Customer customer = Customer.signUp("Ana", "ana@shop.com", "hash", NOW);
 
 	private final Admin admin = Admin.create("Luis", "luis@shop.com", "hash", NOW);
 
@@ -41,7 +40,7 @@ class AccessRulesTest {
 	private MockMvcTester mvc;
 
 	@Autowired
-	private TokenIssuer tokenIssuer;
+	private TestTokens tokens;
 
 	@ParameterizedTest
 	@ValueSource(strings = { "/api/v1/products", "/api/v1/products/1", "/v3/api-docs", "/swagger-ui/index.html" })
@@ -65,7 +64,7 @@ class AccessRulesTest {
 
 	@ParameterizedTest
 	@CsvSource({ "GET, /api/v1/orders", "POST, /api/v1/orders", "GET, /api/v1/orders/1" })
-	void ordersNeedALogin(HttpMethod method, String path) {
+	void ordersNeedASignIn(HttpMethod method, String path) {
 		assertUnauthorized(mvc.method(method).uri(path).exchange());
 		assertAllowed(call(method, path, tokenOf(customer)));
 		assertAllowed(call(method, path, tokenOf(admin)));
@@ -79,7 +78,7 @@ class AccessRulesTest {
 
 	@Test
 	void rejectsAnExpiredToken() {
-		String expired = tokenIssuer.issue(admin, NOW.minus(Duration.ofHours(2))).value();
+		String expired = tokens.of(admin, NOW.minus(Duration.ofHours(2)));
 
 		assertUnauthorized(call(HttpMethod.GET, "/api/v1/orders", expired));
 	}
@@ -98,7 +97,7 @@ class AccessRulesTest {
 	}
 
 	private String tokenOf(User user) {
-		return tokenIssuer.issue(user, NOW).value();
+		return tokens.of(user, NOW);
 	}
 
 	private MvcTestResult call(HttpMethod method, String path, String token) {
@@ -120,8 +119,11 @@ class AccessRulesTest {
 	}
 
 	private static void assertError(MvcTestResult result, HttpStatus status, String code) {
-		assertThat(result).hasStatus(status).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
-		assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(code);
+		assertThat(result).hasStatus(status)
+			.hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+			.bodyJson()
+			.extractingPath("$.code")
+			.isEqualTo(code);
 	}
 
 }

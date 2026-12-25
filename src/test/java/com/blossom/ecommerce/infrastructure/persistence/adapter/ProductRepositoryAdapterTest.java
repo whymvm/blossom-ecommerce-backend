@@ -54,7 +54,8 @@ class ProductRepositoryAdapterTest {
 		products.save(lamp);
 		assertThat(products.findById(lamp.id())).contains(lamp);
 
-		Product updated = lamp.updateDetails("Lamp", "Cold light", new BigDecimal("25.00"), Category.ELECTRONICS, LATER);
+		Product updated = lamp.update("Lamp", "Cold light", new BigDecimal("25.00"), Category.ELECTRONICS, 7,
+				LATER);
 		products.save(updated);
 		assertThat(products.findById(lamp.id())).contains(updated);
 

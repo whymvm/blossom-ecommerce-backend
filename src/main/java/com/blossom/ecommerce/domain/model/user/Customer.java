@@ -13,7 +13,7 @@ public final class Customer extends User {
 		super(id, name, email, passwordHash, createdAt, updatedAt);
 	}
 
-	public static Customer register(String name, String email, String passwordHash, Instant now) {
+	public static Customer signUp(String name, String email, String passwordHash, Instant now) {
 		return new Customer(UUID.randomUUID(), name, email, passwordHash, now, now);
 	}
 

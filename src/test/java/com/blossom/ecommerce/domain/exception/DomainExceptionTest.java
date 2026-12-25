@@ -18,6 +18,8 @@ class DomainExceptionTest {
 				"INVALID_ORDER_STATUS", "from PAID to CANCELLED");
 		assertError(new EmailAlreadyInUseException(), "EMAIL_ALREADY_IN_USE", "already in use");
 		assertError(new InvalidCredentialsException(), "INVALID_CREDENTIALS", "email or password is wrong");
+		assertError(new ProductNotFoundException(UUID.randomUUID()), "PRODUCT_NOT_FOUND", "does not exist");
+		assertError(new ProductInUseException(UUID.randomUUID()), "PRODUCT_IN_USE", "is in an order");
 	}
 
 	private static void assertError(DomainException error, String code, String detail) {

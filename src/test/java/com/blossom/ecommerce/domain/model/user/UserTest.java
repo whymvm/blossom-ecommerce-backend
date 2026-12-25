@@ -22,12 +22,12 @@ class UserTest {
 
 	private static final Instant LATER = Instant.parse("2026-01-02T10:00:00Z");
 
-	private final Customer customer = Customer.register(" Ana ", " Ana@Shop.COM ", "hash", CREATED_AT);
+	private final Customer customer = Customer.signUp(" Ana ", " Ana@Shop.COM ", "hash", CREATED_AT);
 
 	private final Admin admin = Admin.create("Luis", "luis@shop.com", "hash", CREATED_AT);
 
 	@Test
-	void registerCleansTheNameAndEmail() {
+	void signUpCleansTheNameAndEmail() {
 		assertThat(customer.name()).isEqualTo("Ana");
 		assertThat(customer.email()).isEqualTo("ana@shop.com");
 		assertThat(customer.passwordHash()).isEqualTo("hash");
@@ -47,22 +47,22 @@ class UserTest {
 	@NullSource
 	@ValueSource(strings = { "", "  " })
 	void requiresEveryField(String empty) {
-		assertInvalidField("name", () -> Customer.register(empty, "ana@shop.com", "hash", CREATED_AT));
-		assertInvalidField("email", () -> Customer.register("Ana", empty, "hash", CREATED_AT));
+		assertInvalidField("name", () -> Customer.signUp(empty, "ana@shop.com", "hash", CREATED_AT));
+		assertInvalidField("email", () -> Customer.signUp("Ana", empty, "hash", CREATED_AT));
 		assertInvalidField("passwordHash", () -> Admin.create("Ana", "ana@shop.com", empty, CREATED_AT));
 	}
 
 	@ParameterizedTest
 	@ValueSource(strings = { "ana", "ana@shop", "@shop.com", "ana@shop.", "a na@shop.com", "ana@@shop.com" })
 	void rejectsAnInvalidEmail(String email) {
-		assertInvalidField("email", () -> Customer.register("Ana", email, "hash", CREATED_AT));
+		assertInvalidField("email", () -> Customer.signUp("Ana", email, "hash", CREATED_AT));
 	}
 
 	@Test
 	void checksAVeryLongEmailWithoutAStackOverflow() {
 		String email = "ana@shop" + ".com".repeat(100_000);
 
-		assertThat(Customer.register("Ana", email, "hash", CREATED_AT).email()).isEqualTo(email);
+		assertThat(Customer.signUp("Ana", email, "hash", CREATED_AT).email()).isEqualTo(email);
 	}
 
 	@Test
@@ -98,7 +98,7 @@ class UserTest {
 
 	@Test
 	void toStringHidesThePasswordHash() {
-		Customer user = Customer.register("Ana", "ana@shop.com", "secret-hash", CREATED_AT);
+		Customer user = Customer.signUp("Ana", "ana@shop.com", "secret-hash", CREATED_AT);
 
 		assertThat(user.toString()).contains("ana@shop.com").doesNotContain("secret-hash");
 	}

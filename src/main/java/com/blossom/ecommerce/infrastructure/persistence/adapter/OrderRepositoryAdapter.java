@@ -24,7 +24,6 @@ class OrderRepositoryAdapter implements OrderRepository {
 
 	private final ProductJpaRepository products;
 
-	/** getReferenceById only points to the row, without a query. The foreign keys check that it exists. */
 	@Override
 	@Transactional
 	public Order save(Order order) {

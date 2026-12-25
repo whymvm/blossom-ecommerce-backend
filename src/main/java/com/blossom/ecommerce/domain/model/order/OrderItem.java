@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;
 
-/** One line of an order. It keeps the product name and price from the time of the order. */
 public record OrderItem(UUID productId, String productName, BigDecimal unitPrice, int quantity) {
 
 	public OrderItem {

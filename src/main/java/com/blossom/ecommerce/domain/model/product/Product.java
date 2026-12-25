@@ -7,7 +7,6 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Something the shop sells. The description is optional and never null. */
 public record Product(UUID id, String name, String description, BigDecimal price, Category category, int stock,
 		Instant createdAt, Instant updatedAt) {
 
@@ -36,7 +35,7 @@ public record Product(UUID id, String name, String description, BigDecimal price
 		return new Product(UUID.randomUUID(), name, description, price, category, stock, now, now);
 	}
 
-	public Product updateDetails(String name, String description, BigDecimal price, Category category,
+	public Product update(String name, String description, BigDecimal price, Category category, int stock,
 			Instant now) {
 		return new Product(id, name, description, price, category, stock, createdAt, now);
 	}
