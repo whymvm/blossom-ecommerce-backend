@@ -43,9 +43,10 @@ class OrderApiTest {
 
 	private final Admin luis = Admin.create("Luis", "luis@orders.com", "hash", NOW);
 
-	private final Product lamp = Product.create("Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, NOW);
+	private final Product lamp = Product.create("Lamp", "", new BigDecimal("19.90"), Category.HOME, 5,
+			"/images/lamp.jpg", NOW);
 
-	private final Product novel = Product.create("Novel", "", new BigDecimal("5.05"), Category.BOOKS, 5, NOW);
+	private final Product novel = Product.create("Novel", "", new BigDecimal("5.05"), Category.BOOKS, 5, null, NOW);
 
 	@Autowired
 	private MockMvcTester mvc;
@@ -98,6 +99,7 @@ class OrderApiTest {
 			.formatted(lamp.id(), novel.id()));
 		assertThat(orders.findByCustomerId(ana.id())).hasSize(1);
 		assertStock(3, 4);
+		assertThat(products.findById(lamp.id()).orElseThrow().imageUrl()).isEqualTo("/images/lamp.jpg");
 	}
 
 	@Test

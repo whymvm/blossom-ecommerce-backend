@@ -36,9 +36,9 @@ class OrderRepositoryAdapterTest {
 
 	private final Customer otherCustomer = Customer.signUp("Eva", "eva@shop.com", "hash", CREATED_AT);
 
-	private final Product lamp = Product.create("Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, CREATED_AT);
+	private final Product lamp = Product.create("Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, null, CREATED_AT);
 
-	private final Product novel = Product.create("Novel", "", new BigDecimal("5.05"), Category.BOOKS, 5, CREATED_AT);
+	private final Product novel = Product.create("Novel", "", new BigDecimal("5.05"), Category.BOOKS, 5, null, CREATED_AT);
 
 	private final OrderItem lamps = OrderItem.of(lamp, 2);
 
@@ -110,7 +110,7 @@ class OrderRepositoryAdapterTest {
 	@Test
 	void theOrderKeepsTheNameAndPriceWhenTheProductChanges() {
 		orders.save(order);
-		products.save(lamp.update("New lamp", "", BigDecimal.TEN, Category.HOME, 5, LATER));
+		products.save(lamp.update("New lamp", "", BigDecimal.TEN, Category.HOME, 5, null, LATER));
 
 		assertThat(orders.findById(order.id())).contains(order);
 	}

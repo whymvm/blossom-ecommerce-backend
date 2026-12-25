@@ -16,8 +16,9 @@ public class UpdateProductUseCase {
 
 	private final Clock clock;
 
-	public Product run(UUID id, String name, String description, BigDecimal price, Category category, int stock) {
+	public Product run(UUID id, String name, String description, BigDecimal price, Category category, int stock,
+			String imageUrl) {
 		Product product = products.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
-		return products.save(product.update(name, description, price, category, stock, clock.instant()));
+		return products.save(product.update(name, description, price, category, stock, imageUrl, clock.instant()));
 	}
 }

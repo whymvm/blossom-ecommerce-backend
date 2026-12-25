@@ -29,7 +29,7 @@ class ProductConflictTest {
 
 	private static final Instant NOW = Instant.now();
 
-	private final Product lamp = Product.create("Lamp", "", BigDecimal.TEN, Category.HOME, 5, NOW);
+	private final Product lamp = Product.create("Lamp", "", BigDecimal.TEN, Category.HOME, 5, null, NOW);
 
 	private final Admin admin = Admin.create("Luis", "luis@shop.com", "hash", NOW);
 

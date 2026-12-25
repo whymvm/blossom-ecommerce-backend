@@ -40,6 +40,9 @@ public class ProductJpaEntity {
 	@Column(nullable = false)
 	private int stock;
 
+	@Column(length = 2048)
+	private String imageUrl;
+
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -67,11 +70,12 @@ public class ProductJpaEntity {
 		price = product.price();
 		category = product.category();
 		stock = product.stock();
+		imageUrl = product.imageUrl();
 		updatedAt = product.updatedAt();
 	}
 
 	public Product toDomain() {
-		return new Product(id, name, description, price, category, stock, createdAt, updatedAt);
+		return new Product(id, name, description, price, category, stock, imageUrl, createdAt, updatedAt);
 	}
 
 }
