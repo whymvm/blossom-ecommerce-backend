@@ -23,7 +23,7 @@ class OrderTest {
 
 	private final UUID customerId = UUID.randomUUID();
 
-	private final Product lamp = Product.create("Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, CREATED_AT);
+	private final Product lamp = Product.create("Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, null, CREATED_AT);
 
 	private final OrderItem twoLamps = OrderItem.of(lamp, 2);
 
@@ -55,7 +55,7 @@ class OrderTest {
 
 	@Test
 	void itemKeepsTheNameAndPriceFromTheTimeOfTheOrder() {
-		lamp.update("New lamp", "", BigDecimal.TEN, Category.HOME, 5, LATER);
+		lamp.update("New lamp", "", BigDecimal.TEN, Category.HOME, 5, null, LATER);
 
 		assertThat(twoLamps.productId()).isEqualTo(lamp.id());
 		assertThat(twoLamps.productName()).isEqualTo("Lamp");

@@ -27,13 +27,13 @@ class ProductRepositoryAdapterTest {
 
 	private static final Instant LATER = Instant.parse("2026-01-02T10:00:00Z");
 
-	private final Product lamp = Product.create("Desk Lamp", "Warm light", new BigDecimal("19.90"), Category.HOME, 1,
+	private final Product lamp = Product.create("Desk Lamp", "Warm light", new BigDecimal("19.90"), Category.HOME, 1, null,
 			CREATED_AT);
 
-	private final Product book = Product.create("Java 100%", null, new BigDecimal("35.5"), Category.BOOKS, 5,
+	private final Product book = Product.create("Java 100%", null, new BigDecimal("35.5"), Category.BOOKS, 5, null,
 			CREATED_AT);
 
-	private final Product ball = Product.create("Ball", "", new BigDecimal("10"), Category.SPORTS, 5, CREATED_AT);
+	private final Product ball = Product.create("Ball", "", new BigDecimal("10"), Category.SPORTS, 5, null, CREATED_AT);
 
 	@Autowired
 	private ProductRepository products;
@@ -55,9 +55,14 @@ class ProductRepositoryAdapterTest {
 		assertThat(products.findById(lamp.id())).contains(lamp);
 
 		Product updated = lamp.update("Lamp", "Cold light", new BigDecimal("25.00"), Category.ELECTRONICS, 7,
-				LATER);
+				"/images/lamp.jpg", LATER);
 		products.save(updated);
 		assertThat(products.findById(lamp.id())).contains(updated);
+
+		Product withoutImage = updated.update("Lamp", "Cold light", new BigDecimal("25.00"), Category.ELECTRONICS, 7,
+				null, LATER);
+		products.save(withoutImage);
+		assertThat(products.findById(lamp.id())).contains(withoutImage);
 
 		products.deleteById(lamp.id());
 		assertThat(products.findById(lamp.id())).isEmpty();

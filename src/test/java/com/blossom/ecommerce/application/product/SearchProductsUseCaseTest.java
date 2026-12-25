@@ -20,7 +20,7 @@ class SearchProductsUseCaseTest {
 
 	private static final Instant CREATED_AT = Instant.parse("2026-01-01T10:00:00Z");
 
-	private final Product lamp = Product.create("Lamp", "Warm light", BigDecimal.TEN, Category.HOME, 5, CREATED_AT);
+	private final Product lamp = Product.create("Lamp", "Warm light", BigDecimal.TEN, Category.HOME, 5, null, CREATED_AT);
 
 
 	@Mock

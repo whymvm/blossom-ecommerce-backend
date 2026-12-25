@@ -39,9 +39,10 @@ class CreateProductUseCaseTest {
 	void savesANewProduct() {
 		when(products.save(any())).thenAnswer(call -> call.getArgument(0));
 
-		Product created = createProduct.run("Desk", "Oak", PRICE, Category.HOME, 3);
+		Product created = createProduct.run("Desk", "Oak", PRICE, Category.HOME, 3, "/images/desk.jpg");
 
-		assertThat(created).isEqualTo(new Product(created.id(), "Desk", "Oak", PRICE, Category.HOME, 3, NOW, NOW));
+		assertThat(created).isEqualTo(
+				new Product(created.id(), "Desk", "Oak", PRICE, Category.HOME, 3, "/images/desk.jpg", NOW, NOW));
 	}
 
 }

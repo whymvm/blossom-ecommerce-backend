@@ -32,7 +32,7 @@ class UpdateProductUseCaseTest {
 
 	private static final BigDecimal PRICE = new BigDecimal("19.90");
 
-	private final Product lamp = Product.create("Lamp", "Warm light", BigDecimal.TEN, Category.HOME, 5, CREATED_AT);
+	private final Product lamp = Product.create("Lamp", "Warm light", BigDecimal.TEN, Category.HOME, 5, null, CREATED_AT);
 
 	private final UUID unknownId = UUID.randomUUID();
 
@@ -52,15 +52,16 @@ class UpdateProductUseCaseTest {
 		when(products.findById(lamp.id())).thenReturn(Optional.of(lamp));
 		when(products.save(any())).thenAnswer(call -> call.getArgument(0));
 
-		Product updated = updateProduct.run(lamp.id(), "Ball", "Red", PRICE, Category.SPORTS, 8);
+		Product updated = updateProduct.run(lamp.id(), "Ball", "Red", PRICE, Category.SPORTS, 8, "/images/ball.jpg");
 
 		assertThat(updated)
-			.isEqualTo(new Product(lamp.id(), "Ball", "Red", PRICE, Category.SPORTS, 8, CREATED_AT, NOW));
+			.isEqualTo(new Product(lamp.id(), "Ball", "Red", PRICE, Category.SPORTS, 8, "/images/ball.jpg", CREATED_AT,
+					NOW));
 	}
 
 	@Test
 	void failsWhenTheProductDoesNotExist() {
-		assertThatThrownBy(() -> updateProduct.run(unknownId, "Ball", "", PRICE, Category.SPORTS, 8))
+		assertThatThrownBy(() -> updateProduct.run(unknownId, "Ball", "", PRICE, Category.SPORTS, 8, null))
 			.isInstanceOf(ProductNotFoundException.class);
 		verify(products, never()).save(any());
 	}

@@ -40,7 +40,8 @@ class ProductApiTest {
 	private static final String PRODUCT = "/api/v1/products/{id}";
 
 	private static final String DESK = """
-			{"name": "Desk", "description": "Oak", "price": 120.50, "category": "HOME", "stock": 3}""";
+			{"name": "Desk", "description": "Oak", "price": 120.50, "category": "HOME", "stock": 3,
+			"imageUrl": "/images/desk.jpg"}""";
 
 	private static final Instant NOW = Instant.now();
 
@@ -48,9 +49,9 @@ class ProductApiTest {
 
 	private final Customer customer = Customer.signUp("Eva", "eva@products.com", "hash", NOW);
 
-	private final Product lamp = Product.create("Desk Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, NOW);
+	private final Product lamp = Product.create("Desk Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, null, NOW);
 
-	private final Product ball = Product.create("Ball", "", new BigDecimal("10.00"), Category.SPORTS, 5, NOW);
+	private final Product ball = Product.create("Ball", "", new BigDecimal("10.00"), Category.SPORTS, 5, null, NOW);
 
 	@Autowired
 	private MockMvcTester mvc;
@@ -91,7 +92,8 @@ class ProductApiTest {
 		String id = JsonPath.read(created.getResponse().getContentAsString(), "$.id");
 		MvcTestResult found = mvc.get().uri(PRODUCT, id).exchange();
 		assertThat(found).hasStatusOk().bodyJson().isStrictlyEqualTo("""
-				{"id": "%s", "name": "Desk", "description": "Oak", "price": 120.50, "category": "HOME", "stock": 3}"""
+				{"id": "%s", "name": "Desk", "description": "Oak", "price": 120.50, "category": "HOME", "stock": 3,
+				"imageUrl": "/images/desk.jpg"}"""
 			.formatted(id));
 	}
 
@@ -105,6 +107,28 @@ class ProductApiTest {
 		Product saved = products.findById(lamp.id()).orElseThrow();
 		assertThat(saved.name()).isEqualTo("Desk");
 		assertThat(saved.stock()).isEqualTo(3);
+	}
+
+	@Test
+	void anAdminChangesAndRemovesTheImage() {
+		products.save(lamp);
+
+		assertThat(send(HttpMethod.PUT, PRODUCT, DESK, lamp.id())).hasStatusOk()
+			.bodyJson()
+			.extractingPath("$.imageUrl")
+			.isEqualTo("/images/desk.jpg");
+
+		MvcTestResult removed = send(HttpMethod.PUT, PRODUCT, """
+				{"name": "Desk", "price": 120.50, "category": "HOME", "stock": 3}""", lamp.id());
+		assertThat(removed).hasStatusOk().bodyJson().extractingPath("$.imageUrl").isNull();
+		assertThat(products.findById(lamp.id()).orElseThrow().imageUrl()).isNull();
+	}
+
+	@Test
+	void anInvalidImageGivesABadRequest() {
+		String body = DESK.replace("/images/desk.jpg", "http://example.com/desk.jpg");
+
+		assertInvalidFields(send(HttpMethod.POST, PRODUCTS, body), "imageUrl");
 	}
 
 	@Test
@@ -222,7 +246,9 @@ class ProductApiTest {
 			.hasPathSatisfying("$.paths['/api/v1/products'].get.parameters[*].name",
 					names -> names.assertThat()
 						.asArray()
-						.containsExactlyInAnyOrder("name", "category", "minPrice", "maxPrice"));
+						.containsExactlyInAnyOrder("name", "category", "minPrice", "maxPrice"))
+			.hasPath("$.components.schemas.ProductRequest.properties.imageUrl")
+			.hasPath("$.components.schemas.ProductResponse.properties.imageUrl");
 	}
 
 	private MvcTestResult send(HttpMethod method, String path, String body, Object... pathVariables) {

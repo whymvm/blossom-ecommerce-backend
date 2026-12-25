@@ -40,9 +40,9 @@ class CreateOrderUseCaseTest {
 
 	private final UUID customerId = UUID.randomUUID();
 
-	private final Product lamp = Product.create("Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, CREATED_AT);
+	private final Product lamp = Product.create("Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, null, CREATED_AT);
 
-	private final Product novel = Product.create("Novel", "", new BigDecimal("5.05"), Category.BOOKS, 5, CREATED_AT);
+	private final Product novel = Product.create("Novel", "", new BigDecimal("5.05"), Category.BOOKS, 5, null, CREATED_AT);
 
 	@Mock
 	private OrderRepository orders;

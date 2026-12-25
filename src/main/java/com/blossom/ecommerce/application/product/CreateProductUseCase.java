@@ -14,8 +14,9 @@ public class CreateProductUseCase {
 
 	private final Clock clock;
 
-	public Product run(String name, String description, BigDecimal price, Category category, int stock) {
-		return products.save(Product.create(name, description, price, category, stock, clock.instant()));
+	public Product run(String name, String description, BigDecimal price, Category category, int stock,
+			String imageUrl) {
+		return products.save(Product.create(name, description, price, category, stock, imageUrl, clock.instant()));
 	}
 
 }

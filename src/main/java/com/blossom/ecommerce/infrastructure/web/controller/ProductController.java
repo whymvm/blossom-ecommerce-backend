@@ -47,7 +47,7 @@ class ProductController {
 	@ResponseStatus(HttpStatus.CREATED)
 	ProductResponse create(@Valid @RequestBody ProductRequest request) {
 		Product product = createProduct.run(request.name(), request.description(), request.price(),
-				request.category(), request.stock());
+				request.category(), request.stock(), request.imageUrl());
 		return ProductResponse.from(product);
 	}
 
@@ -56,7 +56,7 @@ class ProductController {
 	@Transactional
 	ProductResponse update(@PathVariable UUID id, @Valid @RequestBody ProductRequest request) {
 		Product product = updateProduct.run(id, request.name(), request.description(), request.price(),
-				request.category(), request.stock());
+				request.category(), request.stock(), request.imageUrl());
 		return ProductResponse.from(product);
 	}
 
