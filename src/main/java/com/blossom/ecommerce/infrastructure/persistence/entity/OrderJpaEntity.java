@@ -13,7 +13,9 @@ import java.util.function.Function;
 import java.util.stream.IntStream;
 
 @Entity
-@Table(name = "orders", indexes = @Index(columnList = "customer_id"))
+@Table(name = "orders", indexes = @Index(columnList = "customer_id"),
+		uniqueConstraints = @UniqueConstraint(name = "orders_customer_idempotency_key",
+				columnNames = { "customer_id", "idempotency_key" }))
 public class OrderJpaEntity {
 
 	@Id
@@ -35,6 +37,10 @@ public class OrderJpaEntity {
 	@Column(nullable = false)
 	private OrderStatus status;
 
+	/** Null in the orders without a key. PostgreSQL accepts many nulls in a unique constraint. */
+	@Column(updatable = false)
+	private UUID idempotencyKey;
+
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -50,6 +56,7 @@ public class OrderJpaEntity {
 		OrderJpaEntity entity = new OrderJpaEntity();
 		entity.id = order.id();
 		entity.customer = userById.apply(order.customerId());
+		entity.idempotencyKey = order.idempotencyKey();
 		entity.createdAt = order.createdAt();
 		entity.items.addAll(itemsFrom(order.items(), entity, productById));
 		entity.updateFrom(order);
@@ -64,7 +71,7 @@ public class OrderJpaEntity {
 
 	public Order toDomain() {
 		List<OrderItem> domainItems = items.stream().map(OrderItemJpaEntity::toDomain).toList();
-		return new Order(id, customer.getId(), domainItems, status, createdAt, updatedAt);
+		return new Order(id, customer.getId(), domainItems, status, idempotencyKey, createdAt, updatedAt);
 	}
 
 	private static List<OrderItemJpaEntity> itemsFrom(List<OrderItem> items, OrderJpaEntity order,

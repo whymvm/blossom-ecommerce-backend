@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
@@ -51,6 +52,22 @@ class OrderTest {
 		assertThat(twoLamps.subtotal()).isEqualByComparingTo("39.80");
 		assertThat(Order.create(customerId, List.of(twoLamps, book), CREATED_AT).total())
 			.isEqualByComparingTo("54.95");
+	}
+
+	@Test
+	void addsTheQuantitiesOfTheSameProduct() {
+		Order created = Order.create(customerId, List.of(twoLamps, OrderItem.of(lamp, 1)), CREATED_AT);
+
+		assertThat(created.quantityByProduct()).isEqualTo(Map.of(lamp.id(), 3L));
+	}
+
+	@Test
+	void keepsTheIdempotencyKeyWhenTheStatusChanges() {
+		UUID key = UUID.randomUUID();
+		Order withKey = Order.create(customerId, List.of(twoLamps), key, CREATED_AT);
+
+		assertThat(withKey.markAsPaid(LATER).idempotencyKey()).isEqualTo(key);
+		assertThat(order.idempotencyKey()).isNull();
 	}
 
 	@Test

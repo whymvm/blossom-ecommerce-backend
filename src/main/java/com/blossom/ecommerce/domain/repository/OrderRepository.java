@@ -11,6 +11,8 @@ public interface OrderRepository {
 
 	Optional<Order> findById(UUID id);
 
+	Optional<Order> findByIdempotencyKey(UUID customerId, UUID idempotencyKey);
+
 	List<Order> findByCustomerId(UUID customerId);
 
 }

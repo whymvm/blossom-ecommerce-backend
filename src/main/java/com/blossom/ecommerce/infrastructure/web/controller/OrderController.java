@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,12 +30,13 @@ class OrderController {
 
 	private final GetOrderHistoryUseCase getOrderHistory;
 
-	/** One transaction for the stock and the order, so that both are saved or none. */
+	/** One transaction for the stock, the order and its key, so that all are saved or none. */
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	@Transactional
-	OrderResponse create(@AuthenticationPrincipal Jwt token, @Valid @RequestBody OrderRequest request) {
-		return OrderResponse.from(createOrder.run(userIdOf(token), request.toLines()));
+	OrderResponse create(@AuthenticationPrincipal Jwt token, @Valid @RequestBody OrderRequest request,
+			@RequestHeader(name = "Idempotency-Key", required = false) UUID idempotencyKey) {
+		return OrderResponse.from(createOrder.run(userIdOf(token), request.toLines(), idempotencyKey));
 	}
 
 	@GetMapping
