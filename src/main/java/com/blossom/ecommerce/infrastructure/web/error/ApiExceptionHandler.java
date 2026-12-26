@@ -1,7 +1,9 @@
 package com.blossom.ecommerce.infrastructure.web.error;
 
 import com.blossom.ecommerce.domain.exception.DomainException;
+import com.blossom.ecommerce.domain.exception.DuplicateOrderException;
 import com.blossom.ecommerce.domain.exception.EmailAlreadyInUseException;
+import com.blossom.ecommerce.domain.exception.IdempotencyKeyReusedException;
 import com.blossom.ecommerce.domain.exception.InsufficientStockException;
 import com.blossom.ecommerce.domain.exception.InvalidCredentialsException;
 import com.blossom.ecommerce.domain.exception.InvalidFieldException;
@@ -88,8 +90,9 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 			case InvalidCredentialsException _ -> HttpStatus.UNAUTHORIZED;
 			case ProductNotFoundException _ -> HttpStatus.NOT_FOUND;
 			case EmailAlreadyInUseException _, InsufficientStockException _, InvalidOrderStatusException _,
-					ProductInUseException _ ->
+					ProductInUseException _, DuplicateOrderException _ ->
 				HttpStatus.CONFLICT;
+			case IdempotencyKeyReusedException _ -> HttpStatus.UNPROCESSABLE_CONTENT;
 		};
 	}
 

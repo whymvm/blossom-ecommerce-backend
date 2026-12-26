@@ -3,11 +3,13 @@ package com.blossom.ecommerce.application.order;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.blossom.ecommerce.domain.exception.DomainException;
+import com.blossom.ecommerce.domain.exception.IdempotencyKeyReusedException;
 import com.blossom.ecommerce.domain.exception.InsufficientStockException;
 import com.blossom.ecommerce.domain.exception.InvalidFieldException;
 import com.blossom.ecommerce.domain.exception.ProductNotFoundException;
@@ -40,6 +42,8 @@ class CreateOrderUseCaseTest {
 
 	private final UUID customerId = UUID.randomUUID();
 
+	private final UUID key = UUID.randomUUID();
+
 	private final Product lamp = Product.create("Lamp", "", new BigDecimal("19.90"), Category.HOME, 5, null, CREATED_AT);
 
 	private final Product novel = Product.create("Novel", "", new BigDecimal("5.05"), Category.BOOKS, 5, null, CREATED_AT);
@@ -64,12 +68,38 @@ class CreateOrderUseCaseTest {
 		when(orders.save(any())).thenAnswer(call -> call.getArgument(0));
 
 		Order created = createOrder.run(customerId,
-				List.of(new OrderLine(lamp.id(), 2), new OrderLine(novel.id(), 1)));
+				List.of(new OrderLine(lamp.id(), 2), new OrderLine(novel.id(), 1)), key);
 
 		List<OrderItem> items = List.of(OrderItem.of(lamp, 2), OrderItem.of(novel, 1));
-		assertThat(created).isEqualTo(new Order(created.id(), customerId, items, OrderStatus.PENDING, NOW, NOW));
+		assertThat(created).isEqualTo(new Order(created.id(), customerId, items, OrderStatus.PENDING, key, NOW, NOW));
 		verify(products).save(lamp.decreaseStock(2, NOW));
 		verify(products).save(novel.decreaseStock(1, NOW));
+	}
+
+	@Test
+	void aRepeatedKeyReturnsTheFirstOrderAndDoesNotTouchTheStock() {
+		Order first = Order.create(customerId, List.of(OrderItem.of(lamp, 2), OrderItem.of(novel, 1)), key, CREATED_AT);
+		when(orders.findByIdempotencyKey(customerId, key)).thenReturn(Optional.of(first));
+
+		Order repeated = createOrder.run(customerId,
+				List.of(new OrderLine(novel.id(), 1), new OrderLine(lamp.id(), 2)), key);
+
+		assertThat(repeated).isEqualTo(first);
+		verify(orders, never()).save(any());
+		verifyNoInteractions(products);
+	}
+
+	@Test
+	void aRepeatedKeyWithOtherProductsOrQuantitiesFails() {
+		Order first = Order.create(customerId, List.of(OrderItem.of(lamp, 2)), key, CREATED_AT);
+		when(orders.findByIdempotencyKey(customerId, key)).thenReturn(Optional.of(first));
+
+		for (OrderLine other : List.of(new OrderLine(lamp.id(), 3), new OrderLine(novel.id(), 2))) {
+			assertThatThrownBy(() -> createOrder.run(customerId, List.of(other), key))
+				.isInstanceOf(IdempotencyKeyReusedException.class);
+		}
+		verify(orders, never()).save(any());
+		verifyNoInteractions(products);
 	}
 
 	@Test
@@ -90,7 +120,7 @@ class CreateOrderUseCaseTest {
 	}
 
 	private void assertFails(List<OrderLine> lines, Class<? extends DomainException> error) {
-		assertThatThrownBy(() -> createOrder.run(customerId, lines)).isInstanceOf(error);
+		assertThatThrownBy(() -> createOrder.run(customerId, lines, null)).isInstanceOf(error);
 		verifyNoInteractions(orders);
 	}
 

@@ -3,6 +3,7 @@ package com.blossom.ecommerce.infrastructure.persistence.adapter;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.blossom.ecommerce.domain.exception.DuplicateOrderException;
 import com.blossom.ecommerce.domain.exception.ProductInUseException;
 import com.blossom.ecommerce.domain.model.order.Order;
 import com.blossom.ecommerce.domain.model.order.OrderItem;
@@ -105,6 +106,29 @@ class OrderRepositoryAdapterTest {
 
 		assertThat(orders.findByCustomerId(customer.id())).containsExactly(newer, order);
 		assertThat(orders.findByCustomerId(UUID.randomUUID())).isEmpty();
+	}
+
+	@Test
+	void findsAnOrderByItsCustomerAndKey() {
+		UUID key = UUID.randomUUID();
+		Order withKey = Order.create(customer.id(), List.of(lamps, book), key, CREATED_AT);
+		orders.save(withKey);
+
+		assertThat(orders.findByIdempotencyKey(customer.id(), key)).contains(withKey);
+		assertThat(orders.findByIdempotencyKey(otherCustomer.id(), key)).isEmpty();
+		assertThat(orders.findByIdempotencyKey(customer.id(), UUID.randomUUID())).isEmpty();
+	}
+
+	@Test
+	void onlyOneOrderOfACustomerCanHaveTheSameKey() {
+		UUID key = UUID.randomUUID();
+		Order first = Order.create(customer.id(), List.of(lamps), key, CREATED_AT);
+		orders.save(first);
+		orders.save(Order.create(otherCustomer.id(), List.of(lamps), key, CREATED_AT));
+
+		assertThatThrownBy(() -> orders.save(Order.create(customer.id(), List.of(lamps), key, LATER)))
+			.isInstanceOf(DuplicateOrderException.class);
+		assertThat(orders.findByCustomerId(customer.id())).containsExactly(first);
 	}
 
 	@Test

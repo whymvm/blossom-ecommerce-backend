@@ -14,9 +14,11 @@ import com.blossom.ecommerce.domain.repository.UserRepository;
 import com.blossom.ecommerce.infrastructure.persistence.repository.OrderJpaRepository;
 import com.blossom.ecommerce.infrastructure.persistence.repository.ProductJpaRepository;
 import com.blossom.ecommerce.infrastructure.persistence.repository.UserJpaRepository;
+import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,6 +36,8 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 class OrderApiTest {
 
 	private static final String ORDERS = "/api/v1/orders";
+
+	private static final String KEY = "Idempotency-Key";
 
 	private static final Instant NOW = Instant.now();
 
@@ -137,6 +141,72 @@ class OrderApiTest {
 	}
 
 	@Test
+	void theSameOrderWithTheSameKeyIsCreatedOnce() throws UnsupportedEncodingException {
+		String body = body(item(lamp.id(), 2));
+		String key = UUID.randomUUID().toString();
+
+		MvcTestResult first = post(ana, body, key);
+		MvcTestResult second = post(ana, body, key);
+
+		assertThat(first).hasStatus(HttpStatus.CREATED);
+		assertThat(second).hasStatus(HttpStatus.CREATED)
+			.bodyJson()
+			.isStrictlyEqualTo(first.getResponse().getContentAsString());
+		assertThat(orders.findByCustomerId(ana.id())).hasSize(1);
+		assertStock(3, 5);
+	}
+
+	@Test
+	void theSameKeyWithAnotherQuantityFails() {
+		String key = UUID.randomUUID().toString();
+		assertThat(post(ana, body(item(lamp.id(), 2)), key)).hasStatus(HttpStatus.CREATED);
+
+		assertError(post(ana, body(item(lamp.id(), 1)), key), HttpStatus.UNPROCESSABLE_CONTENT,
+				"IDEMPOTENCY_KEY_REUSED");
+
+		assertThat(orders.findByCustomerId(ana.id())).hasSize(1);
+		assertStock(3, 5);
+	}
+
+	@Test
+	void twoCustomersCanUseTheSameKey() {
+		String key = UUID.randomUUID().toString();
+
+		assertThat(post(ana, body(item(lamp.id(), 1)), key)).hasStatus(HttpStatus.CREATED);
+		assertThat(post(eva, body(item(lamp.id(), 1)), key)).hasStatus(HttpStatus.CREATED);
+
+		assertThat(orders.findByCustomerId(ana.id())).hasSize(1);
+		assertThat(orders.findByCustomerId(eva.id())).hasSize(1);
+		assertStock(3, 5);
+	}
+
+	@Test
+	void anOrderThatFailsLeavesTheKeyFree() {
+		String key = UUID.randomUUID().toString();
+		assertError(post(ana, body(item(lamp.id(), 6)), key), HttpStatus.CONFLICT, "INSUFFICIENT_STOCK");
+
+		assertThat(post(ana, body(item(lamp.id(), 5)), key)).hasStatus(HttpStatus.CREATED);
+
+		assertStock(0, 5);
+	}
+
+	@Test
+	void withoutAKeyEachRequestIsANewOrder() {
+		assertThat(createOrder(item(lamp.id(), 1))).hasStatus(HttpStatus.CREATED);
+		assertThat(createOrder(item(lamp.id(), 1))).hasStatus(HttpStatus.CREATED);
+
+		assertThat(orders.findByCustomerId(ana.id())).hasSize(2);
+		assertStock(3, 5);
+	}
+
+	@Test
+	void aKeyThatIsNotAUuidGivesABadRequest() {
+		assertError(post(ana, body(item(lamp.id(), 1)), "my-key"), HttpStatus.BAD_REQUEST, "BAD_REQUEST");
+
+		assertStock(5, 5);
+	}
+
+	@Test
 	void theHistoryHasOnlyTheOrdersOfTheUserAndTheNewestComesFirst() {
 		orders.save(ana.placeOrder(List.of(OrderItem.of(lamp, 1)), NOW.minusSeconds(60)));
 		orders.save(ana.placeOrder(List.of(OrderItem.of(novel, 2)), NOW));
@@ -172,7 +242,9 @@ class OrderApiTest {
 			.hasPathSatisfying("$.paths['/api/v1/orders']",
 					methods -> methods.assertThat().asMap().containsOnlyKeys("get", "post"))
 			.doesNotHavePath("$.paths['/api/v1/orders'].get.parameters")
-			.doesNotHavePath("$.paths['/api/v1/orders'].post.parameters");
+			.hasPathSatisfying("$.paths['/api/v1/orders'].post.parameters",
+					parameters -> parameters.assertThat().isEqualTo(List.of(Map.of("name", KEY, "in", "header",
+							"required", false, "schema", Map.of("type", "string", "format", "uuid")))));
 	}
 
 	private static String item(UUID productId, int quantity) {
@@ -181,16 +253,27 @@ class OrderApiTest {
 	}
 
 	private MvcTestResult createOrder(String items) {
-		return post(ana, "{\"items\": [" + items + "]}");
+		return post(ana, body(items));
+	}
+
+	private static String body(String items) {
+		return "{\"items\": [" + items + "]}";
 	}
 
 	private MvcTestResult post(User user, String body) {
+		return request(user, body).exchange();
+	}
+
+	private MvcTestResult post(User user, String body, String key) {
+		return request(user, body).header(KEY, key).exchange();
+	}
+
+	private MockMvcTester.MockMvcRequestBuilder request(User user, String body) {
 		return mvc.post()
 			.uri(ORDERS)
 			.header(HttpHeaders.AUTHORIZATION, tokenOf(user))
 			.contentType(MediaType.APPLICATION_JSON)
-			.content(body)
-			.exchange();
+			.content(body);
 	}
 
 	private MvcTestResult history(User user) {

@@ -20,6 +20,9 @@ class DomainExceptionTest {
 		assertError(new InvalidCredentialsException(), "INVALID_CREDENTIALS", "email or password is wrong");
 		assertError(new ProductNotFoundException(UUID.randomUUID()), "PRODUCT_NOT_FOUND", "does not exist");
 		assertError(new ProductInUseException(UUID.randomUUID()), "PRODUCT_IN_USE", "is in an order");
+		assertError(new DuplicateOrderException(), "DUPLICATE_ORDER", "sent twice at the same time");
+		assertError(new IdempotencyKeyReusedException(UUID.randomUUID()), "IDEMPOTENCY_KEY_REUSED",
+				"other products or quantities");
 	}
 
 	private static void assertError(DomainException error, String code, String detail) {

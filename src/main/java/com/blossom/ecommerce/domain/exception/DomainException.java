@@ -4,7 +4,7 @@ package com.blossom.ecommerce.domain.exception;
 public abstract sealed class DomainException extends RuntimeException
 		permits InvalidFieldException, InsufficientStockException, InvalidOrderStatusException,
 		EmailAlreadyInUseException, InvalidCredentialsException, ProductNotFoundException,
-		ProductInUseException {
+		ProductInUseException, DuplicateOrderException, IdempotencyKeyReusedException {
 
 	DomainException(String message) {
 		super(message);
