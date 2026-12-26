@@ -9,6 +9,7 @@ import com.blossom.ecommerce.domain.model.order.Order;
 import com.blossom.ecommerce.domain.model.order.OrderItem;
 import com.blossom.ecommerce.domain.model.product.Category;
 import com.blossom.ecommerce.domain.model.product.Product;
+import com.blossom.ecommerce.domain.model.user.Admin;
 import com.blossom.ecommerce.domain.model.user.Customer;
 import com.blossom.ecommerce.domain.repository.OrderRepository;
 import com.blossom.ecommerce.domain.repository.ProductRepository;
@@ -86,6 +87,17 @@ class OrderRepositoryAdapterTest {
 
 		assertThat(orders.findById(order.id())).contains(order);
 		assertThat(orders.findById(UUID.randomUUID())).isEmpty();
+	}
+
+	@Test
+	void savesAndReadsAnOrderOfAnAdmin() {
+		Admin admin = Admin.create("Luis", "luis@shop.com", "hash", CREATED_AT);
+		users.save(admin);
+		Order adminOrder = admin.placeOrder(List.of(lamps), CREATED_AT);
+
+		orders.save(adminOrder);
+
+		assertThat(orders.findByCustomerId(admin.id())).containsExactly(adminOrder);
 	}
 
 	@Test

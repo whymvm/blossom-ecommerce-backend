@@ -2,13 +2,13 @@ package com.blossom.ecommerce.infrastructure.persistence.entity;
 
 import com.blossom.ecommerce.domain.model.user.Admin;
 import com.blossom.ecommerce.domain.model.user.Customer;
-import com.blossom.ecommerce.domain.model.user.Role;
 import com.blossom.ecommerce.domain.model.user.User;
 import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
@@ -17,32 +17,30 @@ import java.util.UUID;
 /** Customers and admins share one table. The role says which one each row is. */
 @Entity
 @Table(name = "users")
-public class UserJpaEntity {
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "role", length = 255)
+public abstract class UserJpaEntity {
 
 	@Id
-	private UUID id;
+	protected UUID id;
 
 	@Version
 	private Long version;
 
 	@Column(nullable = false)
-	private String name;
+	protected String name;
 
 	@Column(nullable = false, unique = true)
-	private String email;
+	protected String email;
 
 	@Column(nullable = false)
-	private String passwordHash;
-
-	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, updatable = false)
-	private Role role;
+	protected String passwordHash;
 
 	@Column(nullable = false, updatable = false)
-	private Instant createdAt;
+	protected Instant createdAt;
 
 	@Column(nullable = false)
-	private Instant updatedAt;
+	protected Instant updatedAt;
 
 	protected UserJpaEntity() {
 	}
@@ -52,9 +50,11 @@ public class UserJpaEntity {
 	}
 
 	public static UserJpaEntity fromDomain(User user) {
-		UserJpaEntity entity = new UserJpaEntity();
+		UserJpaEntity entity = switch (user) {
+			case Customer _ -> new CustomerJpaEntity();
+			case Admin _ -> new AdminJpaEntity();
+		};
 		entity.id = user.id();
-		entity.role = user.role();
 		entity.createdAt = user.createdAt();
 		entity.updateFrom(user);
 		return entity;
@@ -67,11 +67,6 @@ public class UserJpaEntity {
 		updatedAt = user.updatedAt();
 	}
 
-	public User toDomain() {
-		return switch (role) {
-			case CUSTOMER -> new Customer(id, name, email, passwordHash, createdAt, updatedAt);
-			case ADMIN -> new Admin(id, name, email, passwordHash, createdAt, updatedAt);
-		};
-	}
+	public abstract User toDomain();
 
 }
