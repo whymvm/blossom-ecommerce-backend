@@ -2,8 +2,10 @@ package com.blossom.ecommerce.infrastructure.web.controller;
 
 import com.blossom.ecommerce.application.order.CreateOrderUseCase;
 import com.blossom.ecommerce.application.order.GetOrderHistoryUseCase;
+import com.blossom.ecommerce.infrastructure.config.OpenApiConfiguration;
 import com.blossom.ecommerce.infrastructure.web.dto.OrderRequest;
 import com.blossom.ecommerce.infrastructure.web.dto.OrderResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/orders")
 @RequiredArgsConstructor
+@SecurityRequirement(name = OpenApiConfiguration.BEARER_TOKEN)
 class OrderController {
 
 	private final CreateOrderUseCase createOrder;

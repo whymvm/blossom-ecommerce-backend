@@ -6,9 +6,11 @@ import com.blossom.ecommerce.application.product.GetProductUseCase;
 import com.blossom.ecommerce.application.product.SearchProductsUseCase;
 import com.blossom.ecommerce.application.product.UpdateProductUseCase;
 import com.blossom.ecommerce.domain.model.product.Product;
+import com.blossom.ecommerce.infrastructure.config.OpenApiConfiguration;
 import com.blossom.ecommerce.infrastructure.web.dto.ProductFilters;
 import com.blossom.ecommerce.infrastructure.web.dto.ProductRequest;
 import com.blossom.ecommerce.infrastructure.web.dto.ProductResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -44,6 +46,7 @@ class ProductController {
 	private final SearchProductsUseCase searchProducts;
 
 	@PostMapping
+	@SecurityRequirement(name = OpenApiConfiguration.BEARER_TOKEN)
 	@ResponseStatus(HttpStatus.CREATED)
 	ProductResponse create(@Valid @RequestBody ProductRequest request) {
 		Product product = createProduct.run(request.name(), request.description(), request.price(),
@@ -53,6 +56,7 @@ class ProductController {
 
 	/** One transaction for the read and the save, so that a change by another person at the same time gives a conflict. */
 	@PutMapping("/{id}")
+	@SecurityRequirement(name = OpenApiConfiguration.BEARER_TOKEN)
 	@Transactional
 	ProductResponse update(@PathVariable UUID id, @Valid @RequestBody ProductRequest request) {
 		Product product = updateProduct.run(id, request.name(), request.description(), request.price(),
@@ -61,6 +65,7 @@ class ProductController {
 	}
 
 	@DeleteMapping("/{id}")
+	@SecurityRequirement(name = OpenApiConfiguration.BEARER_TOKEN)
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void delete(@PathVariable UUID id) {
 		deleteProduct.run(id);
