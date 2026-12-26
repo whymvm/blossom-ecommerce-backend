@@ -14,6 +14,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 @RepositoryTest
 class UserRepositoryAdapterTest {
@@ -29,6 +30,9 @@ class UserRepositoryAdapterTest {
 
 	@Autowired
 	private UserJpaRepository table;
+
+	@Autowired
+	private JdbcClient sql;
 
 	@AfterEach
 	void clean() {
@@ -46,6 +50,8 @@ class UserRepositoryAdapterTest {
 
 		assertThat(readCustomer).isInstanceOf(Customer.class).usingRecursiveComparison().isEqualTo(customer);
 		assertThat(readAdmin).isInstanceOf(Admin.class).usingRecursiveComparison().isEqualTo(admin);
+		assertThat(roleInTheTable(customer)).isEqualTo("CUSTOMER");
+		assertThat(roleInTheTable(admin)).isEqualTo("ADMIN");
 	}
 
 	@Test
@@ -74,6 +80,10 @@ class UserRepositoryAdapterTest {
 		Customer sameEmail = Customer.signUp("Other", "ana@shop.com", "hash", CREATED_AT);
 
 		assertThatThrownBy(() -> users.save(sameEmail)).isInstanceOf(EmailAlreadyInUseException.class);
+	}
+
+	private String roleInTheTable(User user) {
+		return sql.sql("SELECT role FROM users WHERE id = ?").param(user.id()).query(String.class).single();
 	}
 
 }
